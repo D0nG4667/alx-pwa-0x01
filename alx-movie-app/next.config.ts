@@ -1,3 +1,9 @@
+import withPWAInit from "@ducanh2912/next-pwa";
+
+const withPWA = withPWAInit({
+  dest: 'public'
+})
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -19,10 +25,17 @@ const nextConfig: NextConfig = {
         hostname: 'placehold.co',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'm.media-amazon.com',
+        pathname: '/**',
+      },
     ],
   },
   reactCompiler: true,
   reactStrictMode: true,
 };
 
-export default nextConfig;
+export default withPWA({
+  ...nextConfig
+})

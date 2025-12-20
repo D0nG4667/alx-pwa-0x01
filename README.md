@@ -69,7 +69,25 @@ GET https://api.themoviedb.org/3/movie/550?api_key=YOUR_API_KEY
 - Two methods are supported:
   - **Query parameter**: `?api_key=YOUR_API_KEY`
   - **Authorization header**: `Authorization: Bearer YOUR_API_KEY`
-- API keys must be stored securely in environment variables (e.g., `.env.local`).
+- API keys must be stored securely in environment variables.
+
+---
+
+## 🔐 Environment Setup
+
+Create a `.env.local` file in the root of your project and add:
+
+```env
+MOVIE_API_KEY=your_tmdb_api_key_here
+```
+
+Then access it in your code using:
+
+```ts
+process.env.MOVIE_API_KEY
+```
+
+Never commit `.env.local` to version control.
 
 ---
 
@@ -97,6 +115,121 @@ Best practices:
 - **Caching**: Cache responses to reduce API calls.  
 - **Localization**: Use `language` parameter for international audiences.  
 - **Environment variables**: Never expose API keys in client-side code.  
+
+---
+
+## ✅ PWA Integration
+
+To make CineSeek installable and offline-capable, the app was enhanced with Progressive Web App (PWA) features using `next-pwa`.
+
+### 1. Manifest Configuration
+
+- Created `public/manifest.json` with app metadata, icons, and display settings.
+- Linked it in `_document.tsx`:
+
+```tsx
+<link rel="manifest" href="/manifest.json" />
+```
+
+### 2. Apple Touch Icon
+
+- Added `public/apple-touch-icon.png` (180×180).
+- Linked it in `_document.tsx`:
+
+```tsx
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+```
+
+### 3. Service Worker Setup
+
+- Installed and configured `next-pwa` in `next.config.js`.
+- Generated `sw.js` and `workbox-*.js` files into `public/` during `next build`.
+
+### 4. Turbopack Compatibility
+
+- Disabled Turbopack to ensure compatibility with `next-pwa`:
+
+```js
+const nextConfig = {
+  turbopack: false
+};
+```
+
+### 5. Scripts
+
+```json
+"scripts": {
+  "dev": "next dev --webpack",
+  "build": "next build",
+  "start": "next start"
+}
+```
+
+### 6. Testing and Deployment
+
+- Verified service worker registration and manifest loading via Chrome DevTools → Application tab.
+- Deployed to Vercel using:
+
+```bash
+npm install -g vercel
+vercel --prod
+```
+
+- Confirmed installability and offline support on mobile.
+
+---
+
+## 📁 `.env.example`
+
+Create a file named `.env.example` in your project root to help collaborators set up their environment:
+
+```env
+# TMDB API Key (required)
+MOVIE_API_KEY=your_tmdb_api_key_here
+```
+
+> ✅ Tip: Never commit your actual `.env.local` file. Use `.env.example` to document required variables.
+
+---
+
+## ⚙️ `next.config.js` with `next-pwa` and Webpack Compatibility
+
+Here’s a clean, production-ready `next.config.js` that:
+
+- Integrates `next-pwa`
+- Disables Turbopack (forces Webpack)
+- Prepares for service worker generation
+
+```js
+// next.config.js
+const withPWA = require("next-pwa")({
+  dest: "public",
+  register: true,
+  skipWaiting: true,
+  disable: process.env.NODE_ENV === "development",
+});
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  turbopack: {}, // Force Webpack for next-pwa compatibility
+  reactStrictMode: true,
+};
+
+module.exports = withPWA(nextConfig);
+```
+
+> 🔒 `disable: process.env.NODE_ENV === "development"` ensures the service worker is only active in production.
+
+---
+
+## 🧪 Final Checklist Before Deployment
+
+- [x] `.env.local` or `environment` variables contains `MOVIE_API_KEY`
+- [x] `manifest.json` is linked in `_document.tsx`
+- [x] `apple-touch-icon.png` is in `public/`
+- [x] `next.config.js` disables Turbopack and wraps with `next-pwa`
+- [x] `sw.js` and `workbox-*.js` are generated in `public/` after `next build`
+- [x] App is deployed to Vercel and installable on mobile
 
 ---
 

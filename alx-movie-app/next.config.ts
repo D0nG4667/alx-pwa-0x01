@@ -34,6 +34,7 @@ const nextConfig: NextConfig = {
   },
   reactCompiler: true,
   reactStrictMode: true,
+  turbopack: {}, // Disables Turbopack and uses Webpack
 };
 
 export default withPWA({
